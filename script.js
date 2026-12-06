@@ -10,16 +10,21 @@ let minDate = "";
 let maxDate = "";
 
 const COLORS = [
-    "#367759",
-    "#92b39d",
-    "#d6bd88",
-    "#527f80",
-    "#78988b"
+    "#3e7959",
+    "#99b7a0",
+    "#d7bc85",
+    "#719b98",
+    "#afc6b7"
 ];
 
 Chart.defaults.font.family = "Segoe UI";
-Chart.defaults.color = "#647c70";
-Chart.defaults.borderColor = "#cbd9cf";
+Chart.defaults.color = "#587467";
+Chart.defaults.borderColor = "rgba(54,94,78,0.10)";
+
+Chart.defaults.animation = {
+    duration: 650,
+    easing: "easeOutQuart"
+};
 
 lucide.createIcons();
 
