@@ -1,0 +1,614 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phi-Mart | Retail Analytics</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+
+    <!-- LOADING SCREEN -->
+
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loader"></div>
+        <h2>Phi-Mart</h2>
+        <p id="loadingText">Memuat dataset penjualan...</p>
+        <input type="file" id="fileInput" accept=".xlsx" hidden>
+    </div>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i data-lucide="shopping-basket"></i>
+            </div>
+
+            <div>
+                <h2>phi<span>.</span>mart</h2>
+                <small>RETAIL ANALYTICS</small>
+            </div>
+        </div>
+
+        <div class="menu-label">WORKSPACE</div>
+
+        <nav>
+            <button class="nav-item active" data-page="overview">
+                <i data-lucide="layout-dashboard"></i>
+                Sales Overview
+            </button>
+
+            <button class="nav-item" data-page="products">
+                <i data-lucide="package"></i>
+                Analisis Produk
+            </button>
+
+            <button class="nav-item" data-page="branches">
+                <i data-lucide="store"></i>
+                Analisis Cabang
+            </button>
+
+            <button class="nav-item" data-page="statistics">
+                <i data-lucide="chart-no-axes-combined"></i>
+                Analisis Inferensia
+            </button>
+
+            <button class="nav-item" data-page="methodology">
+                <i data-lucide="database"></i>
+                Data & Metodologi
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="status">
+                <span></span>
+                <p id="dataStatus">Memuat data</p>
+            </div>
+            <strong>Phi-Mart Analytics</strong>
+            <small>Dashboard Penjualan</small>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <div>
+                <div class="breadcrumb">Phi-Mart / Analytics</div>
+                <h1 id="pageTitle">Sales Overview</h1>
+                <p id="pageSubtitle">
+                    Ringkasan performa penjualan Phi-Mart
+                </p>
+            </div>
+
+            <div class="period">
+                <i data-lucide="calendar-days"></i>
+                <span id="periodLabel">Periode Data</span>
+            </div>
+
+        </header>
+
+        <!-- FILTER -->
+
+        <section class="filter-bar" id="filterBar">
+
+            <div class="filter-group">
+                <label>Tanggal Mulai</label>
+                <input type="date" id="startDate">
+            </div>
+
+            <div class="filter-group">
+                <label>Tanggal Akhir</label>
+                <input type="date" id="endDate">
+            </div>
+
+            <div class="filter-group">
+                <label>Provinsi</label>
+                <select id="provinceFilter">
+                    <option value="">Semua Provinsi</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Cabang</label>
+                <select id="branchFilter">
+                    <option value="">Semua Cabang</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Kategori</label>
+                <select id="categoryFilter">
+                    <option value="">Semua Kategori</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Produk</label>
+                <select id="productFilter">
+                    <option value="">Semua Produk</option>
+                </select>
+            </div>
+
+            <button id="resetButton" class="reset-button">
+                <i data-lucide="rotate-ccw"></i>
+                Reset
+            </button>
+
+        </section>
+
+        <p id="filterMessage" class="message"></p>
+
+        <!-- SALES OVERVIEW -->
+
+        <section class="page active" id="overview">
+
+            <div class="kpi-grid">
+
+                <div class="kpi-card">
+                    <div class="kpi-heading">
+                        <span>Total Omzet</span>
+                        <i data-lucide="wallet"></i>
+                    </div>
+                    <h2 id="totalRevenue">-</h2>
+                    <p>Nilai penjualan keseluruhan</p>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-heading">
+                        <span>Total Modal</span>
+                        <i data-lucide="coins"></i>
+                    </div>
+                    <h2 id="totalCost">-</h2>
+                    <p>Modal pembelian produk</p>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-heading">
+                        <span>Total Biaya</span>
+                        <i data-lucide="receipt"></i>
+                    </div>
+                    <h2 id="totalExpense">-</h2>
+                    <p>Estimasi biaya penjualan</p>
+                </div>
+
+                <div class="kpi-card primary-card">
+                    <div class="kpi-heading">
+                        <span>Laba Estimasi</span>
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <h2 id="totalProfit">-</h2>
+                    <p id="profitMargin">Margin keuntungan</p>
+                </div>
+
+            </div>
+
+            <div class="summary-grid">
+
+                <div class="summary-item">
+                    <i data-lucide="receipt-text"></i>
+                    <div>
+                        <small>Baris Penjualan</small>
+                        <strong id="transactionCount">-</strong>
+                    </div>
+                </div>
+
+                <div class="summary-item">
+                    <i data-lucide="shopping-cart"></i>
+                    <div>
+                        <small>Jumlah Pembelian</small>
+                        <strong id="quantityCount">-</strong>
+                    </div>
+                </div>
+
+                <div class="summary-item">
+                    <i data-lucide="package"></i>
+                    <div>
+                        <small>Produk Aktif</small>
+                        <strong id="productCount">-</strong>
+                    </div>
+                </div>
+
+                <div class="summary-item">
+                    <i data-lucide="store"></i>
+                    <div>
+                        <small>Cabang Aktif</small>
+                        <strong id="branchCount">-</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="chart-grid">
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Tren Penjualan Bulanan</h3>
+                            <p>Perkembangan omzet sepanjang periode</p>
+                        </div>
+                        <i data-lucide="chart-line"></i>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Kontribusi Kategori</h3>
+                            <p>Distribusi omzet produk</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="chart-grid equal">
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Top 5 Produk</h3>
+                            <p>Berdasarkan kontribusi laba</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container tall">
+                        <canvas id="topProductChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Performa Cabang</h3>
+                            <p>Perbandingan laba antarcabang</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container tall">
+                        <canvas id="branchChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="insight-panel">
+                <i data-lucide="lightbulb"></i>
+                <div>
+                    <h3>Business Insight</h3>
+                    <p id="businessInsight">Memuat analisis...</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PRODUCT ANALYSIS -->
+
+        <section class="page" id="products">
+
+            <div class="chart-grid equal">
+
+                <div class="panel">
+                    <h3>Omzet per Kategori</h3>
+                    <div class="chart-container">
+                        <canvas id="categoryRevenueChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Laba per Kategori</h3>
+                    <div class="chart-container">
+                        <canvas id="categoryProfitChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h3>Rincian Performa Produk</h3>
+                        <p>Omzet, laba, dan margin setiap produk</p>
+                    </div>
+
+                    <button id="exportButton" class="primary-button">
+                        <i data-lucide="download"></i>
+                        Export CSV
+                    </button>
+
+                </div>
+
+                <input
+                    type="search"
+                    id="productSearch"
+                    class="search-input"
+                    placeholder="Cari nama produk...">
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produk</th>
+                                <th>Kategori</th>
+                                <th>Jumlah</th>
+                                <th>Omzet</th>
+                                <th>Laba</th>
+                                <th>Margin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTable"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- BRANCH ANALYSIS -->
+
+        <section class="page" id="branches">
+
+            <div class="chart-grid equal">
+
+                <div class="panel">
+                    <h3>Omzet Berdasarkan Provinsi</h3>
+                    <div class="chart-container">
+                        <canvas id="provinceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Perbandingan Omzet Cabang</h3>
+                    <div class="chart-container">
+                        <canvas id="branchRevenueChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h3>Tren Laba Bulanan Antarcabang</h3>
+                <div class="chart-container tall">
+                    <canvas id="branchTrendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel spaced">
+                <h3>Rincian Performa Cabang</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cabang</th>
+                                <th>Baris Penjualan</th>
+                                <th>Omzet</th>
+                                <th>Modal</th>
+                                <th>Laba</th>
+                                <th>Margin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="branchTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- STATISTICAL ANALYSIS -->
+
+        <section class="page" id="statistics">
+
+            <div class="notice">
+                Analisis menggunakan seluruh periode data.
+                Filter penjualan tidak memengaruhi hasil pengujian.
+            </div>
+
+            <div class="kpi-grid">
+
+                <div class="kpi-card">
+                    <small>Observasi Berpasangan</small>
+                    <h2 id="statN">-</h2>
+                    <p>Jumlah hari pengamatan</p>
+                </div>
+
+                <div class="kpi-card">
+                    <small>Statistik Friedman</small>
+                    <h2 id="statQ">-</h2>
+                    <p>Statistik pengujian</p>
+                </div>
+
+                <div class="kpi-card">
+                    <small>P-value</small>
+                    <h2 id="statP">-</h2>
+                    <p>Signifikansi 5%</p>
+                </div>
+
+                <div class="kpi-card">
+                    <small>Kendall W</small>
+                    <h2 id="statW">-</h2>
+                    <p>Ukuran efek</p>
+                </div>
+
+            </div>
+
+            <div class="chart-grid equal">
+
+                <div class="panel">
+                    <h3>Rata-rata Laba Harian</h3>
+                    <div class="chart-container">
+                        <canvas id="statisticsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Pengujian Hipotesis</h3>
+
+                    <div class="hypothesis">
+                        <strong>H₀ — Hipotesis Nol</strong>
+                        <p>
+                            Tidak terdapat perbedaan distribusi
+                            peringkat laba harian antarcabang.
+                        </p>
+                    </div>
+
+                    <div class="hypothesis">
+                        <strong>H₁ — Hipotesis Alternatif</strong>
+                        <p>
+                            Setidaknya terdapat satu cabang
+                            dengan distribusi peringkat berbeda.
+                        </p>
+                    </div>
+
+                    <div class="notice">
+                        <strong id="statDecision">-</strong>
+                        <p id="statInterpretation">-</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h3>Metode Pengujian</h3>
+                <p>
+                    Uji Friedman digunakan untuk membandingkan
+                    laba harian tiga cabang dengan tanggal yang
+                    sama sebagai blok pengamatan.
+                </p>
+                <p>
+                    Pengujian ini bersifat eksploratif.
+                    Independensi antarhari dan autokorelasi
+                    masih perlu diperiksa.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- DATA AND METHODOLOGY -->
+
+        <section class="page" id="methodology">
+
+            <div class="panel">
+
+                <h3>Informasi Dataset</h3>
+
+                <p>
+                    Dashboard menggunakan data historis Phi-Mart
+                    yang berasal dari file phimart.xlsx.
+                </p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sheet</th>
+                                <th>Jumlah Baris</th>
+                                <th>Fungsi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="datasetTable"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="panel spaced">
+
+                <h3>Validasi Data</h3>
+
+                <p id="validationInfo">-</p>
+
+            </div>
+
+            <div class="panel spaced">
+
+                <h3>Definisi Indikator</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Indikator</th>
+                            <th>Rumus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Omzet</td>
+                            <td>Harga jual × jumlah pembelian</td>
+                        </tr>
+                        <tr>
+                            <td>Modal</td>
+                            <td>Modal satuan × jumlah pembelian</td>
+                        </tr>
+                        <tr>
+                            <td>Biaya</td>
+                            <td>Biaya satuan × jumlah pembelian</td>
+                        </tr>
+                        <tr>
+                            <td>Laba Estimasi</td>
+                            <td>Omzet − modal − biaya</td>
+                        </tr>
+                        <tr>
+                            <td>Margin</td>
+                            <td>Laba / omzet × 100%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="notice">
+                    Perhitungan mengasumsikan harga, modal, dan
+                    biaya merupakan nilai per satuan pembelian.
+                    Definisi satuan dan rumus Power BI lama
+                    perlu diverifikasi sebelum hasil difinalisasi.
+                </div>
+
+            </div>
+
+            <div class="panel spaced">
+
+                <h3>Tools Pengembangan</h3>
+
+                <div class="tools-grid">
+                    <div>HTML5</div>
+                    <div>CSS3</div>
+                    <div>JavaScript</div>
+                    <div>Chart.js</div>
+                    <div>SheetJS</div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Phi-Mart Retail Analytics — Dhini Fita Amanda
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
